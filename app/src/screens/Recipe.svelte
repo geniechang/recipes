@@ -2,6 +2,7 @@
   import Icon from '../components/Icon.svelte';
   import Cover from '../components/Cover.svelte';
   import EmptyState from '../components/EmptyState.svelte';
+  import IngredientInfoSheet from '../components/IngredientInfoSheet.svelte';
   import { app, toggleBookmark, markOpened, checksFor, toggleCheck } from '../lib/store.svelte.js';
   import { strings, lt } from '../lib/i18n.js';
   import { catMap, authorMap, ingMap, recipeCats } from '../lib/model.js';
@@ -20,6 +21,8 @@
   const tab = $derived(route.query.tab === 'method' ? 'method' : 'ingredients');
   let system = $state(app.settings.units);
   let servings = $state(null);
+  let infoRef = $state(null);
+  const infoIng = $derived(infoRef ? app.data?.ingredients?.find((i) => i.id === infoRef) : null);
   const scale = $derived(r?.yield?.amount && servings ? servings / r.yield.amount : 1);
   const checks = $derived((app.checks, checksFor(id)));
   const itemById = $derived(new Map((r?.ingredientGroups || []).flatMap((g) => g.items).map((i) => [i.id, i])));
@@ -155,7 +158,7 @@
               <button class="check" role="checkbox" aria-checked={done} aria-label={ingName(it)} onclick={() => toggleCheck(id, it.id)}>
                 <span class="box">{#if done}<Icon name="check" size={14} stroke={3} />{/if}</span>
               </button>
-              <button class="ing-text" onclick={() => go(`/ingredient/${it.ref}`)}>
+              <button class="ing-text" aria-haspopup="dialog" onclick={() => (infoRef = it.ref)}>
                 <span class="ing-name">{ingName(it)}</span>
                 {#if it.note}<span class="ing-note">{txt(it.note)}</span>{/if}
               </button>
@@ -230,6 +233,7 @@
       </div>
     {/if}
   </div>
+  {#if infoIng}<IngredientInfoSheet ing={infoIng} showLink onclose={() => (infoRef = null)} />{/if}
 {/if}
 
 <style>
